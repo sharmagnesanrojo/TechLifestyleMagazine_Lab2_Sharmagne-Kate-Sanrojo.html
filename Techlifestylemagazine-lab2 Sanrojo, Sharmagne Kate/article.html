@@ -1,0 +1,91 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech & Lifestyle Weekly - Articles</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="site-header">
+        <img src="images/36361.png" alt="Tech & Lifestyle Weekly Logo" class="logo">
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="articles.html">Articles</a></li>
+                <li><a href="#">Lifestyle</a></li>
+                <li><a href="#">Tech</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="articles">
+        <h1>Latest Articles in 2025</h1>
+        <div class="article-item">
+            <img src="images/k.jpg" alt="Top Destinations">
+            <div class="article-content">
+                <h3>Coron Island "Kayangan Lake" Palawan, Philippines</h3>
+                <p>Kayangan Lake is known for its crystal-clear, deep turquoise waters, spectacular underwater rock formations, and stunning limestone cliffs .</p>
+            </div>
+        </div>
+        <div class="article-item">
+            <img src="images/Group_12762 (1).jpg" alt="The Future of AI">
+            <div class="article-content">
+                <h3> AI's Chatbot Tools </h3>
+                <p>An AI chatbot is a software program that uses artificial intellegence, particularly Natural Language Processing (NLP) and Machine Learning, to stimulate human-like conversations and undersrtand user queries in real-time. AI chatbots helps people to overcome some kind of difficulties that they don't understand, especially for students.</p>
+            </div>
+        </div>
+        <div class="article-item">
+            <img src="images/images (20).jpeg" alt="Tech trends">
+            <div class="article-content">
+                <h3>Technologies Invention and Innovation </h3>
+                <p>Innovation and Inventions in technology have changed how we live, work, and communicate. From the internet and smartphones to renewwable energy and artificial intelligence, these advances make life easier and help us solve global challenges. Technology continues to shape our future and create new opportunities.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer id="site-footer">
+        <p>&copy; 2025 Tech & Lifestyle Weekly. All rights reserved.</p>
+    </footer>
+</body>
+</html>
